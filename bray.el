@@ -218,7 +218,7 @@ to perform any special logic that depends on the previous state.")
 
 (defun bray--state-get-active ()
   "Return the current active state."
-  (declare (important-return-value t) (ftype (function () symbol)))
+  (declare (important-return-value t) (ftype (function () (or vector null))))
   (bray--state-get-by-id bray-state))
 
 
@@ -230,7 +230,9 @@ to perform any special logic that depends on the previous state.")
 STATE-VARS-NEXT & STATE-VARS-PREV for this buffer.
 
 Return non-nil when the state changed."
-  (declare (important-return-value nil) (ftype (function (symbol symbol) boolean)))
+  (declare
+   (important-return-value nil)
+   (ftype (function ((or vector null) (or vector null)) boolean)))
 
   ;; Change the current buffer for the changing the cursor.
   ;; Note, why may want this when called from the mini-buffer.
