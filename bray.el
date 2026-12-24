@@ -365,6 +365,14 @@ Return non-nil when the state changed."
     (unless (stringp kw-lighter)
       (error "Bray: property :lighter expected a string"))
 
+    ;; Ensure optional keywords.
+    (unless (symbolp kw-parent)
+      (error "Bray: property :parent expected a symbol"))
+    (unless (symbolp kw-enter-hook-symbol)
+      (error "Bray: property :enter-hook expected a symbol"))
+    (unless (symbolp kw-exit-hook-symbol)
+      (error "Bray: property :exit-hook expected a symbol"))
+
     `[
       ;; 0: id.
       ,kw-state
@@ -377,7 +385,7 @@ Return non-nil when the state changed."
       ;; 4: cursor-type.
       ,kw-cursor-type
       ;; 5: is-input.
-      ,kw-is-input
+      ,(and kw-is-input t)
       ;; 6: state-hook-enter
       ,kw-enter-hook-symbol
       ;; 7: state-hook-exit
