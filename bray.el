@@ -277,9 +277,12 @@ Return non-nil when the state changed."
     (setq bray--mode-map-alist nil)
     (when state-vars-next
       (let ((state-map (bray--state-var-keymaps state-vars-next)))
-        (when (and state-map (symbolp state-map))
-          (with-demoted-errors "Bray: error in keymaps callback (%S)"
-            (setq state-map (funcall state-map))))
+        (when (and state-map (or (symbolp state-map) (functionp state-map)))
+          (let ((keymaps-fn state-map))
+            ;; Use no key-maps when the callback fails.
+            (setq state-map nil)
+            (with-demoted-errors "Bray: error in keymaps callback (%S)"
+              (setq state-map (funcall keymaps-fn)))))
         (pcase-dolist (`(,map-p . ,map) state-map)
           (push (cons map-p (symbol-value map)) bray--mode-map-alist))))
 
@@ -352,7 +355,7 @@ Return non-nil when the state changed."
     ;; Ensure required keywords.
     (unless (and kw-state (symbolp kw-state))
       (error "Bray: expected a :id keyword to contain a symbol value"))
-    (unless (or (listp kw-keymaps) (symbolp kw-keymaps))
+    (unless (or (listp kw-keymaps) (symbolp kw-keymaps) (functionp kw-keymaps))
       (error "Bray: expected a :keymaps to be a list of keymaps or a function"))
     (unless (stringp kw-lighter)
       (error "Bray: property :lighter expected a string"))
