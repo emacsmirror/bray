@@ -445,10 +445,15 @@ Return non-nil when the state changed."
    ((eq state state-parent)
     t)
    (t
-    (let ((result nil))
-      (while (setq state
-                   (let ((state-vars (bray--state-get-by-id state)))
-                     (and state-vars (bray--state-var-parent state-vars))))
+    (let ((result nil)
+          ;; Unlikely but possible states name each other as the parent,
+          ;; stop once every state could have been checked.
+          (parents-left (length bray--state-data)))
+      (while (and (> parents-left 0)
+                  (setq state
+                        (let ((state-vars (bray--state-get-by-id state)))
+                          (and state-vars (bray--state-var-parent state-vars)))))
+        (setq parents-left (1- parents-left))
         (when (eq state state-parent)
           (setq state nil)
           (setq result t)))
