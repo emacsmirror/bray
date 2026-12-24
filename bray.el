@@ -430,11 +430,11 @@ Return non-nil when the state changed."
     t)
    (t
     (let ((result nil))
-      (while (setq state-parent
-                   (let ((state-vars (bray--state-get-by-id state-parent)))
+      (while (setq state
+                   (let ((state-vars (bray--state-get-by-id state)))
                      (and state-vars (bray--state-var-parent state-vars))))
         (when (eq state state-parent)
-          (setq state-parent nil)
+          (setq state nil)
           (setq result t)))
       result))))
 
