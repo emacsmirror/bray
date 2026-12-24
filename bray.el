@@ -225,6 +225,18 @@ to perform any special logic that depends on the previous state.")
 ;; ---------------------------------------------------------------------------
 ;; State Setup
 
+(defun bray--state-keymaps-resolve (state-vars)
+  "Return the predicate & keymap pairs of STATE-VARS, calling the function for these if needed.
+Return nil when the function fails."
+  (declare (important-return-value t) (ftype (function (vector) list)))
+  (let ((keymaps (bray--state-var-keymaps state-vars)))
+    (cond
+     ((and keymaps (or (symbolp keymaps) (functionp keymaps)))
+      (with-demoted-errors "Bray: error in keymaps callback (%S)"
+        (funcall keymaps)))
+     (t
+      keymaps))))
+
 (defun bray--state-set-impl (state-vars-next state-vars-prev)
   "Set the bray state from:
 STATE-VARS-NEXT & STATE-VARS-PREV for this buffer.
@@ -276,15 +288,8 @@ Return non-nil when the state changed."
     ;; `keymap'.
     (setq bray--mode-map-alist nil)
     (when state-vars-next
-      (let ((state-map (bray--state-var-keymaps state-vars-next)))
-        (when (and state-map (or (symbolp state-map) (functionp state-map)))
-          (let ((keymaps-fn state-map))
-            ;; Use no key-maps when the callback fails.
-            (setq state-map nil)
-            (with-demoted-errors "Bray: error in keymaps callback (%S)"
-              (setq state-map (funcall keymaps-fn)))))
-        (pcase-dolist (`(,map-p . ,map) state-map)
-          (push (cons map-p (symbol-value map)) bray--mode-map-alist))))
+      (pcase-dolist (`(,map-p . ,map) (bray--state-keymaps-resolve state-vars-next))
+        (push (cons map-p (symbol-value map)) bray--mode-map-alist)))
 
     ;; Set the next `state' active.
     (setq bray-state (and state-vars-next (bray--state-var-id state-vars-next)))
